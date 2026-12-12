@@ -96,7 +96,7 @@ cat > "$CHROOT_DIR/etc/motd" << 'EOF'
     systemctl status valueos-scheduler   Check scheduler status
     journalctl -u valueos-scheduler      View scheduler logs
 
-  Documentation: https://github.com/valueos/valueos-scheduler
+  Documentation: https://github.com/jianzhuguo/valueos
 
 EOF
 

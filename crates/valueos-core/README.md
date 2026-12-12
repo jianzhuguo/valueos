@@ -1,6 +1,6 @@
 # valueos-core
 
-Core types and algorithms for the [ValueOS](https://github.com/valueos/valueos-scheduler) scheduling framework.
+Core types and algorithms for the [ValueOS](https://github.com/jianzhuguo/valueos) scheduling framework.
 
 ## Components
 

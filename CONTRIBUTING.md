@@ -6,8 +6,8 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/valueos/valueos-scheduler.git
-cd valueos-scheduler
+git clone https://github.com/jianzhuguo/valueos.git
+cd valueos
 
 # 编译
 cargo build

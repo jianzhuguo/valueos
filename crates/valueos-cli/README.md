@@ -1,6 +1,6 @@
 # valueos-cli
 
-CLI tool for the [ValueOS](https://github.com/valueos/valueos-scheduler) value-aware scheduling framework.
+CLI tool for the [ValueOS](https://github.com/jianzhuguo/valueos) value-aware scheduling framework.
 
 ## Install
 

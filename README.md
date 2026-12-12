@@ -4,7 +4,7 @@
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-[![CI](https://github.com/valueos/valueos-scheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/valueos/valueos-scheduler/actions)
+[![CI](https://github.com/jianzhuguo/valueos/actions/workflows/ci.yml/badge.svg)](https://github.com/jianzhuguo/valueos/actions)
 [![Crates.io](https://img.shields.io/crates/v/valueos-core.svg)](https://crates.io/crates/valueos-core)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
@@ -68,8 +68,8 @@ Traditional schedulers treat all tasks equally. ValueOS evaluates each task's **
 cargo install valueos-cli
 
 # Or build from source
-git clone https://github.com/valueos/valueos-scheduler.git
-cd valueos-scheduler
+git clone https://github.com/jianzhuguo/valueos.git
+cd valueos
 cargo build --release
 cargo install --path crates/valueos-cli
 ```
@@ -126,8 +126,8 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-valueos-core = { git = "https://github.com/valueos/valueos-scheduler.git" }
-valueos-scheduler = { git = "https://github.com/valueos/valueos-scheduler.git" }
+valueos-core = { git = "https://github.com/jianzhuguo/valueos.git" }
+valueos-scheduler = { git = "https://github.com/jianzhuguo/valueos.git" }
 ```
 
 ```rust
@@ -253,8 +253,7 @@ Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for gui
 
 ## Community
 
-- [GitHub Discussions](https://github.com/valueos/valueos-scheduler/discussions)
-- [Discord](https://discord.gg/valueos)
+- [GitHub Discussions](https://github.com/jianzhuguo/valueos/discussions)
 
 ## License
 

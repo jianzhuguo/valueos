@@ -1,6 +1,6 @@
 [Unit]
 Description=ValueOS Value-Aware Scheduler
-Documentation=https://github.com/valueos/valueos-scheduler
+Documentation=https://github.com/jianzhuguo/valueos
 After=network.target
 Before=multi-user.target
 

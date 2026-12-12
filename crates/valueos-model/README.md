@@ -1,6 +1,6 @@
 # valueos-model
 
-ONNX Runtime ML model inference for [ValueOS](https://github.com/valueos/valueos-scheduler) value assessment.
+ONNX Runtime ML model inference for [ValueOS](https://github.com/jianzhuguo/valueos) value assessment.
 
 ## Components
 

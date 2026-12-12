@@ -4,7 +4,7 @@
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-[![CI](https://github.com/valueos/valueos-scheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/valueos/valueos-scheduler/actions)
+[![CI](https://github.com/jianzhuguo/valueos/actions/workflows/ci.yml/badge.svg)](https://github.com/jianzhuguo/valueos/actions)
 [![Crates.io](https://img.shields.io/crates/v/valueos-core.svg)](https://crates.io/crates/valueos-core)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
@@ -51,8 +51,8 @@ ValueOS是一个基于机器学习的Linux内核级调度框架，通过eBPF和S
 cargo install valueos-cli
 
 # 或从源码编译
-git clone https://github.com/valueos/valueos-scheduler.git
-cd valueos-scheduler
+git clone https://github.com/jianzhuguo/valueos.git
+cd valueos
 cargo build --release
 cargo install --path crates/valueos-cli
 ```
@@ -133,8 +133,7 @@ valueos/
 
 ## 社区
 
-- [GitHub Discussions](https://github.com/valueos/valueos-scheduler/discussions)
-- [Discord](https://discord.gg/valueos)
+- [GitHub Discussions](https://github.com/jianzhuguo/valueos/discussions)
 
 ## 许可证
 

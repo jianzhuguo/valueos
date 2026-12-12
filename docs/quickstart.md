@@ -31,8 +31,8 @@ ValueOS 是一个基于 ML 的 Linux 内核调度框架。它通过 eBPF 采集�
 ### 编译安装
 
 ```bash
-git clone https://github.com/valueos/valueos-scheduler.git
-cd valueos-scheduler
+git clone https://github.com/jianzhuguo/valueos.git
+cd valueos
 
 # 编译 release 版本
 cargo build --release
@@ -154,9 +154,9 @@ valueos start --model tools/model-training/models/community-3d-v1.onnx --ml
 
 ```toml
 [dependencies]
-valueos-core = { git = "https://github.com/valueos/valueos-scheduler.git" }
-valueos-model = { git = "https://github.com/valueos/valueos-scheduler.git" }
-valueos-scheduler = { git = "https://github.com/valueos/valueos-scheduler.git" }
+valueos-core = { git = "https://github.com/jianzhuguo/valueos.git" }
+valueos-model = { git = "https://github.com/jianzhuguo/valueos.git" }
+valueos-scheduler = { git = "https://github.com/jianzhuguo/valueos.git" }
 ```
 
 ### 基本用法（规则引擎）
@@ -357,7 +357,7 @@ cargo test -p valueos-model -- --nocapture
 
 - 阅读 [架构文档](architecture.md) 了解详细设计
 - 查看 [API 参考](api-reference.md) 了解完整接口
-- 加入 [GitHub Discussions](https://github.com/valueos/valueos-scheduler/discussions) 参与讨论
+- 加入 [GitHub Discussions](https://github.com/jianzhuguo/valueos/discussions) 参与讨论
 - 参与贡献：查看 [CONTRIBUTING.md](../CONTRIBUTING.md)
 
 ---

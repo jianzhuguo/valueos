@@ -1,6 +1,6 @@
 # valueos-scheduler
 
-Value-aware scheduler for [ValueOS](https://github.com/valueos/valueos-scheduler) — combines value assessment, density calculation, and priority scheduling.
+Value-aware scheduler for [ValueOS](https://github.com/jianzhuguo/valueos) — combines value assessment, density calculation, and priority scheduling.
 
 ## Usage
 

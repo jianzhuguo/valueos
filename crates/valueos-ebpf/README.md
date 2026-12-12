@@ -1,6 +1,6 @@
 # valueos-ebpf
 
-eBPF data collection and SCHED_EXT scheduler integration for [ValueOS](https://github.com/valueos/valueos-scheduler).
+eBPF data collection and SCHED_EXT scheduler integration for [ValueOS](https://github.com/jianzhuguo/valueos).
 
 ## Components
 
