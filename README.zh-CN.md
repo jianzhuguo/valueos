@@ -1,0 +1,141 @@
+# ValueOS Scheduler
+
+> 价值感知的Linux内核调度框架——让操作系统"理解"每个任务的价值
+
+[English](README.md) | [中文](README.zh-CN.md)
+
+[![CI](https://github.com/valueos/valueos-scheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/valueos/valueos-scheduler/actions)
+[![Crates.io](https://img.shields.io/crates/v/valueos-core.svg)](https://crates.io/crates/valueos-core)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
+## 什么是ValueOS？
+
+ValueOS是一个基于机器学习的Linux内核级调度框架，通过eBPF和SCHED_EXT实现价值感知的任务调度。
+
+**核心特性：**
+- ML驱动的价值评估（3维/5维评分）
+- 内核级实时调度（<2ms延迟）
+- eBPF零侵入数据采集
+- 价值密度调度算法
+
+## 架构
+
+```
+┌─────────────────────────────────────────────┐
+│                ValueOS                       │
+│                                              │
+│  ┌──────────────┐  ┌────────────────────┐   │
+│  │ 价值评估引擎   │  │ 价值密度调度器      │   │
+│  │ (ML/规则)     │─▶│ D = V / (R + ε)   │   │
+│  └──────────────┘  └────────────────────┘   │
+│          ▲                    │              │
+│          │                    ▼              │
+│  ┌──────────────┐  ┌────────────────────┐   │
+│  │ eBPF数据采集  │  │ SCHED_EXT集成      │   │
+│  └──────────────┘  └────────────────────┘   │
+└─────────────────────────────────────────────┘
+              Linux内核
+```
+
+## 快速开始
+
+### 环境要求
+- Linux内核 6.12+（支持SCHED_EXT）
+- Rust 1.75+
+- Ubuntu 24.04 LTS 或其他支持的发行版
+
+### 安装
+
+```bash
+# 从 crates.io 安装 CLI
+cargo install valueos-cli
+
+# 或从源码编译
+git clone https://github.com/valueos/valueos-scheduler.git
+cd valueos-scheduler
+cargo build --release
+cargo install --path crates/valueos-cli
+```
+
+### 使用
+
+```bash
+# 查看帮助
+valueos --help
+
+# 评估任务价值
+valueos score --pid 1234
+
+# 运行基准测试
+valueos benchmark --scenario financial
+
+# 查看版本
+valueos version
+```
+
+## 项目结构
+
+```
+valueos/
+├── crates/
+│   ├── valueos-core/       # 核心库（价值评估、密度计算）
+│   ├── valueos-model/      # ML模型推理（ONNX Runtime）
+│   ├── valueos-scheduler/  # 调度器实现
+│   ├── valueos-cli/        # 命令行工具
+│   └── valueos-ebpf/       # eBPF采集 + SCHED_EXT集成
+├── tools/
+│   └── model-training/     # Python模型训练工具
+├── benchmark/
+│   └── scenarios/          # 基准测试场景
+├── docs/                   # 文档
+└── scripts/                # 脚本
+```
+
+## Crates
+
+| Crate | 说明 | crates.io |
+|-------|------|-----------|
+| `valueos-core` | 核心类型和算法 | [![ crates.io](https://img.shields.io/crates/v/valueos-core.svg)](https://crates.io/crates/valueos-core) |
+| `valueos-model` | ONNX 模型推理 | [![crates.io](https://img.shields.io/crates/v/valueos-model.svg)](https://crates.io/crates/valueos-model) |
+| `valueos-scheduler` | 调度器 | [![crates.io](https://img.shields.io/crates/v/valueos-scheduler.svg)](https://crates.io/crates/valueos-scheduler) |
+| `valueos-cli` | CLI 工具 | [![crates.io](https://img.shields.io/crates/v/valueos-cli.svg)](https://crates.io/crates/valueos-cli) |
+| `valueos-ebpf` | eBPF + SCHED_EXT | [![crates.io](https://img.shields.io/crates/v/valueos-ebpf.svg)](https://crates.io/crates/valueos-ebpf) |
+
+## 技术栈
+
+| 组件 | 技术 | 说明 |
+|------|------|------|
+| 核心框架 | Rust | 性能、安全、现代系统语言 |
+| eBPF | aya-rs | Rust eBPF框架 |
+| ML推理 | ONNX Runtime | 模型推理 |
+| CLI | clap | 命令行解析 |
+| 异步运行时 | tokio | 异步IO |
+
+## 性能指标
+
+| 指标 | 目标值 |
+|------|-------|
+| 调度决策延迟 | < 2ms |
+| 模型推理延迟 | < 1ms |
+| CPU开销 | < 1% |
+| 内存占用 | < 100MB |
+
+## 文档
+
+- [快速开始指南](docs/quickstart.md) - 30分钟跑通
+- [架构文档](docs/architecture.md) - 系统设计详解
+- [API 参考](docs/api-reference.md) - 完整接口文档
+- [变更日志](CHANGELOG.md)
+
+## 贡献
+
+欢迎贡献！请查看 [CONTRIBUTING.md](CONTRIBUTING.md) 了解如何参与。
+
+## 社区
+
+- [GitHub Discussions](https://github.com/valueos/valueos-scheduler/discussions)
+- [Discord](https://discord.gg/valueos)
+
+## 许可证
+
+Apache License 2.0 - 详见 [LICENSE](LICENSE)

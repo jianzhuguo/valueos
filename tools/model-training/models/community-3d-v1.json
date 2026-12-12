@@ -1,0 +1,13 @@
+{
+  "name": "community-3d-v1",
+  "version": "0.1.0",
+  "dimensions": [
+    "value",
+    "importance",
+    "emotion"
+  ],
+  "input_dim": 32,
+  "parameters": 4291,
+  "framework": "pytorch",
+  "onnx_path": "tools/model-training/models\\community-3d-v1.onnx"
+}
