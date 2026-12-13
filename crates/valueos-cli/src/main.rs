@@ -77,7 +77,7 @@ fn cmd_status() -> anyhow::Result<()> {
     println!("Version:  {}", env!("CARGO_PKG_VERSION"));
     println!("Engine:   rule-based (default); ML via --ml --model <path>");
     println!("Runtime:  ValueOSRuntime — sample → decide → apply → refresh_scores");
-    println!("Adapters: demo (built-in); plug valueos-openeuler / valueos-openharmony for kernel paths");
+    println!("Adapters: demo (built-in); real actuation in valueos-openeuler (valueos-linux-demo --apply nice|cgroup|sched-ext)");
     println!();
     println!("Commands:");
     println!("  valueos start [--ml --model <path>] [--ticks N] [--interval SECS]");
