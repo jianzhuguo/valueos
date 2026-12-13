@@ -15,6 +15,10 @@ pub struct ResourceWeights {
     pub cpu: f64,
     pub memory: f64,
     pub io: f64,
+    /// 能耗压力（`TaskContext::features["energy"]`，缺省 0）
+    pub energy: f64,
+    /// 热压力（`TaskContext::features["thermal"]`，缺省 0）
+    pub thermal: f64,
 }
 
 impl Default for ResourceWeights {
@@ -23,6 +27,22 @@ impl Default for ResourceWeights {
             cpu: 0.4,
             memory: 0.3,
             io: 0.3,
+            // 兼容旧行为：默认不计能耗/热
+            energy: 0.0,
+            thermal: 0.0,
+        }
+    }
+}
+
+impl ResourceWeights {
+    /// 具身智能档（架构草案 §3.2）：能耗/热进入资源消耗。
+    pub fn embodied() -> Self {
+        Self {
+            cpu: 0.35,
+            memory: 0.15,
+            io: 0.15,
+            energy: 0.20,
+            thermal: 0.15,
         }
     }
 }
@@ -62,11 +82,14 @@ impl DensityCalculator {
     }
 
     /// 计算资源消耗
-    /// R(p) = λ₁×CPU + λ₂×内存 + λ₃×IO
+    /// R(p) = λ₁×CPU + λ₂×内存 + λ₃×IO + λ₄×能耗 + λ₅×热
     pub fn resource_consumption(&self, task: &TaskContext) -> f64 {
+        let get = |k: &str| task.features.get(k).copied().unwrap_or(0.0);
         self.resource_weights.cpu * task.cpu_usage
             + self.resource_weights.memory * task.memory_usage
             + self.resource_weights.io * task.io_wait
+            + self.resource_weights.energy * get("energy")
+            + self.resource_weights.thermal * get("thermal")
     }
 
     /// 计算价值密度
