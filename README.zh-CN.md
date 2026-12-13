@@ -81,8 +81,7 @@ valueos/
 │   ├── valueos-core/       # 核心库（价值评估、密度计算）
 │   ├── valueos-model/      # ML模型推理（ONNX Runtime）
 │   ├── valueos-scheduler/  # 调度器实现
-│   ├── valueos-cli/        # 命令行工具
-│   └── valueos-ebpf/       # eBPF采集 + SCHED_EXT集成
+│   └── valueos-cli/        # 命令行工具
 ├── tools/
 │   └── model-training/     # Python模型训练工具
 ├── benchmark/
@@ -90,6 +89,13 @@ valueos/
 ├── docs/                   # 文档
 └── scripts/                # 脚本
 ```
+
+面向具体操作系统的内核策略与打包在适配仓库中：
+
+| 适配仓库 | 目标 |
+|---------|------|
+| [valueos-openeuler](https://github.com/jianzhuguo/valueos-openeuler) | Linux / openEuler（eBPF + SCHED_EXT、发行打包） |
+| valueos-openharmony | OpenHarmony / LiteOS-M（规划中） |
 
 ## Crates
 
@@ -99,7 +105,6 @@ valueos/
 | `valueos-model` | ONNX 模型推理 | [![crates.io](https://img.shields.io/crates/v/valueos-model.svg)](https://crates.io/crates/valueos-model) |
 | `valueos-scheduler` | 调度器 | [![crates.io](https://img.shields.io/crates/v/valueos-scheduler.svg)](https://crates.io/crates/valueos-scheduler) |
 | `valueos-cli` | CLI 工具 | [![crates.io](https://img.shields.io/crates/v/valueos-cli.svg)](https://crates.io/crates/valueos-cli) |
-| `valueos-ebpf` | eBPF + SCHED_EXT | [![crates.io](https://img.shields.io/crates/v/valueos-ebpf.svg)](https://crates.io/crates/valueos-ebpf) |
 
 ## 技术栈
 

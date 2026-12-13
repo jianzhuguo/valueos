@@ -10,7 +10,7 @@
 - [x] ML 模型推理可用（valueos-model + ONNX）
 - [x] 调度器完整流程（valueos-scheduler）
 - [x] CLI 工具可用（valueos-cli: version/score/benchmark/start/status）
-- [x] eBPF 数据采集骨架（valueos-ebpf: collector + sched_ext）
+- [x] eBPF 数据采集骨架（已迁至 [valueos-openeuler](https://github.com/jianzhuguo/valueos-openeuler)：collector + sched_ext）
 - [x] 密度公式调优（epsilon=0.5）
 - [ ] SCHED_EXT BPF 程序编译（需 Linux 6.12+ 内核 + bpf-linker）
 - [ ] SCHED_EXT 内核集成测试（需 Linux 6.12+ 环境）
@@ -31,7 +31,7 @@
 - [x] 单元测试：valueos-core（4 个）
 - [x] 单元测试：valueos-model（3 个，含真实模型加载）
 - [x] 单元测试：valueos-scheduler（2 个）
-- [x] 单元测试：valueos-ebpf（3 个）
+- [x] 单元测试：valueos-ebpf（3 个，随适配层迁至 valueos-openeuler）
 - [x] 集成测试：端到端流程（4 个：规则引擎/ML 模型/状态追踪/密度排序）
 - [x] 所有测试通过（16/16）
 

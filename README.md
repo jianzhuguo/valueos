@@ -171,8 +171,7 @@ valueos/
 │   ├── valueos-core/       # Core library (types, value engine, density calc)
 │   ├── valueos-model/      # ML model inference (ONNX Runtime)
 │   ├── valueos-scheduler/  # Scheduler orchestrator
-│   ├── valueos-cli/        # CLI tool
-│   └── valueos-ebpf/       # eBPF collectors + SCHED_EXT integration
+│   └── valueos-cli/        # CLI tool
 ├── tools/
 │   └── model-training/     # Python model training scripts
 ├── benchmark/
@@ -180,6 +179,13 @@ valueos/
 ├── docs/                   # Documentation
 └── scripts/                # Helper scripts
 ```
+
+OS-specific kernel policy and packaging live in adapter repositories:
+
+| Adapter | Target |
+|---------|--------|
+| [valueos-openeuler](https://github.com/jianzhuguo/valueos-openeuler) | Linux / openEuler (eBPF + SCHED_EXT, distro packaging) |
+| valueos-openharmony | OpenHarmony / LiteOS-M (planned) |
 
 ## Crates
 
@@ -189,7 +195,6 @@ valueos/
 | `valueos-model` | ONNX model inference | [![crates.io](https://img.shields.io/crates/v/valueos-model.svg)](https://crates.io/crates/valueos-model) |
 | `valueos-scheduler` | Scheduler orchestrator | [![crates.io](https://img.shields.io/crates/v/valueos-scheduler.svg)](https://crates.io/crates/valueos-scheduler) |
 | `valueos-cli` | CLI tool | [![crates.io](https://img.shields.io/crates/v/valueos-cli.svg)](https://crates.io/crates/valueos-cli) |
-| `valueos-ebpf` | eBPF + SCHED_EXT | [![crates.io](https://img.shields.io/crates/v/valueos-ebpf.svg)](https://crates.io/crates/valueos-ebpf) |
 
 ## Tech Stack
 
