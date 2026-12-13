@@ -102,6 +102,28 @@ Task 1234 (process-1234):
   Time slice:  Some(15)ms
 ```
 
+### Run the Scheduling Loop
+
+```bash
+valueos start
+```
+
+Sample output (demo adapters):
+
+```text
+Loading assessment engine... OK (rule-based)
+Starting assessment service... OK
+ValueOS scheduler is running (demo adapters).
+
+[tick   1] tasks=3 avg_infer=0.03ms uptime=1s
+[tick   2] tasks=3 avg_infer=0.02ms uptime=2s
+[tick   3] tasks=3 avg_infer=0.02ms uptime=3s
+```
+
+Each tick runs `TaskSource::sample → ValueOSScheduler::schedule → ScheduleBackend`.
+For a kernel-facing demo with the SCHED_EXT wire table, see
+[valueos-openeuler](https://github.com/jianzhuguo/valueos-openeuler).
+
 ### Run Benchmarks
 
 ```bash
