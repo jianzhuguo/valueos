@@ -149,3 +149,77 @@ D(p) < 0.2  → Background (2ms)
 - `ValueOSScheduler` 通过 `Arc<Mutex<...>>` 保护内部状态，支持多线程共享
 - `ValueAssessor` trait 要求 `Send + Sync`
 - `OnnxModel` 使用 `Mutex<Session>` 实现内部可变性
+
+---
+
+## 多 OS 接入架构
+
+ValueOS 的目标是价值感知调度成为操作系统的一部分——策略在内核里跑，智能在 core 里迭代。为避免各 OS 各自复制一套打分逻辑，仓库按 **core + 薄接入层** 拆分。
+
+### 三库边界
+
+| | **valueos** (core) | **valueos-openeuler** | **valueos-openharmony** |
+|---|---|---|---|
+| **职责** | 价值智能：公式、模型、决策流水线 | Linux 内核策略 + openEuler 集成 | OpenHarmony 内核策略 + 系统集成 |
+| **代码** | `ValueAssessor` / density / priority / types / ONNX | Linux kernel policy（BPF / sched_ext 或调度类）、`TaskSource` 采样、`ScheduleBackend::apply` | LiteOS-M / OHOS 内核钩子、Ability/QoS 采样、`ScheduleBackend::apply` |
+| **打包** | 无（库 + CLI） | RPM / SIG / openEuler 发行物 | OpenHarmony 系统组件 / 板级集成 |
+| **依赖方向** | 不依赖 OS | → core | → core |
+| **内核形态** | 不碰内核 | 策略部分跟 Linux 内核一起跑 | 策略部分跟 OHOS 内核一起跑 |
+
+### 进内核的边界
+
+**进内核的**：策略执行（优先级、时间片、抢占点）。可实现为 sched_ext 的 BPF 程序、CFS/EAS 式调度类补丁，或 OpenHarmony 内核的调度钩子，与内核一同编译、开机即生效。
+
+**不进内核的**：ONNX 推理与训练。内核态无法运行 ONNX Runtime，强行移植是安全与维护灾难。现实形态是「内核侧只跑简化打分（预计算分数 + 规则 / BPF），复杂评估留在用户态定期刷新分数表」——延迟打到内核级，智能仍可迭代。
+
+### 接入契约
+
+两个接入库只实现 core 对外暴露的两个口，不实现第二套打分逻辑：
+
+```rust
+// 采集：把 OS 的任务状态采成 core 认识的形状
+trait TaskSource {
+    fn sample(&mut self) -> Vec<TaskContext>;
+}
+
+// 生效：把 core 的决策落成该 OS 的调度动作
+trait ScheduleBackend {
+    fn apply(&mut self, decision: &ScheduleDecision) -> Result<()>;
+    fn refresh_scores(&mut self, scores: &[(TaskId, f64)]) -> Result<()>;
+}
+```
+
+### 不变的铁律
+
+价值公式 `D = V / (R + ε)`、ONNX 模型、优先级语义**只存在于 core**。接入库禁止各自实现一套打分，只允许做「采样 → 调 core → 写回内核」。
+
+### 决策与生效路径
+
+```
+        ┌─────────────────────────────────────┐
+        │              valueos core            │
+        │  ValueAssessor → density → priority  │
+        └───────────────┬─────────────────────┘
+                        │ ScheduleDecision
+        ┌───────────────┴─────────────────────┐
+        │                                     │
+┌───────▼────────┐                 ┌──────────▼─────────┐
+│ valueos-       │                 │ valueos-           │
+│ openeuler      │                 │ openharmony        │
+│                │                 │                    │
+│ TaskSource     │                 │ TaskSource         │
+│  (eBPF/proc)   │                 │  (Ability/QoS)     │
+│       │        │                 │       │            │
+│       ▼        │                 │       ▼            │
+│ Linux kernel   │                 │ OHOS / LiteOS-M    │
+│ policy         │                 │ kernel policy      │
+│ (sched_ext /   │                 │ (调度钩子)          │
+│  调度类补丁)    │                 │                    │
+└────────────────┘                 └────────────────────┘
+```
+
+### 未来接入其他 Linux（Ubuntu / Debian / …）
+
+Ubuntu 与 openEuler 同属 Linux，内核策略层通用，差别只在打包（RPM vs DEB）与发行渠道。因此 **valueos-openeuler 中的内核策略层必须写成 Linux 通用，不绑死 openEuler**。接入 Ubuntu 时复用该 Linux 策略层，新增薄打包层即可，不需要第四套逻辑。
+
+OpenHarmony（LiteOS-M）不是 Linux，属于新内核移植，走 valueos-openharmony 独立接入。
