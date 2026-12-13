@@ -185,7 +185,7 @@ OS-specific kernel policy and packaging live in adapter repositories:
 | Adapter | Target |
 |---------|--------|
 | [valueos-openeuler](https://github.com/jianzhuguo/valueos-openeuler) | Linux / openEuler (eBPF + SCHED_EXT, distro packaging) |
-| valueos-openharmony | OpenHarmony / LiteOS-M (planned) |
+| [valueos-openharmony](https://github.com/jianzhuguo/valueos-openharmony) | OpenHarmony / LiteOS-M (Ability/QoS kernel policy) |
 
 ## Crates
 

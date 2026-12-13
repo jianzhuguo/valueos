@@ -95,7 +95,7 @@ valueos/
 | 适配仓库 | 目标 |
 |---------|------|
 | [valueos-openeuler](https://github.com/jianzhuguo/valueos-openeuler) | Linux / openEuler（eBPF + SCHED_EXT、发行打包） |
-| valueos-openharmony | OpenHarmony / LiteOS-M（规划中） |
+| [valueos-openharmony](https://github.com/jianzhuguo/valueos-openharmony) | OpenHarmony / LiteOS-M（Ability/QoS 内核策略） |
 
 ## Crates
 
