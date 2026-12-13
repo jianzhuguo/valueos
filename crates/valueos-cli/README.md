@@ -14,7 +14,7 @@ cargo install valueos-cli
 valueos version                          # Version info
 valueos score --pid <PID>                # Assess task value
 valueos benchmark --scenario financial   # Run benchmark
-valueos start [--model <PATH>] [--ml]    # Start scheduler
+valueos start [--model <PATH>] [--ml] [--ticks N] [--interval SECS]
 valueos status                           # Scheduler status
 ```
 

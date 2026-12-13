@@ -31,6 +31,12 @@ enum Commands {
         /// 使用ML模型
         #[arg(long)]
         ml: bool,
+        /// Number of scheduling ticks to run (0 = run until Ctrl+C)
+        #[arg(short, long, default_value_t = 0)]
+        ticks: u64,
+        /// Seconds between ticks
+        #[arg(short, long, default_value_t = 1)]
+        interval: u64,
     },
     /// 运行基准测试
     Benchmark {
@@ -54,22 +60,29 @@ async fn main() -> anyhow::Result<()> {
     match cli.command {
         Commands::Status => cmd_status(),
         Commands::Score { pid } => cmd_score(pid),
-        Commands::Start { model, ml } => cmd_start(model, ml).await,
+        Commands::Start {
+            model,
+            ml,
+            ticks,
+            interval,
+        } => cmd_start(model, ml, ticks, interval).await,
         Commands::Benchmark { scenario } => cmd_benchmark(&scenario),
         Commands::Version => cmd_version(),
     }
 }
 
 fn cmd_status() -> anyhow::Result<()> {
-    println!("ValueOS Scheduler Status");
-    println!("========================");
-    println!("Status: Not running (demo mode)");
+    println!("ValueOS Scheduler");
+    println!("=================");
+    println!("Version:  {}", env!("CARGO_PKG_VERSION"));
+    println!("Engine:   rule-based (default); ML via --ml --model <path>");
+    println!("Runtime:  ValueOSRuntime — sample → decide → apply → refresh_scores");
+    println!("Adapters: demo (built-in); plug valueos-openeuler / valueos-openharmony for kernel paths");
     println!();
-    println!("To start the scheduler:");
-    println!("  sudo valueos start");
-    println!();
-    println!("To assess a task:");
+    println!("Commands:");
+    println!("  valueos start [--ml --model <path>] [--ticks N] [--interval SECS]");
     println!("  valueos score --pid <PID>");
+    println!("  valueos benchmark [--scenario <name>]");
     Ok(())
 }
 
@@ -115,7 +128,12 @@ fn cmd_score(pid: u32) -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn cmd_start(model: Option<String>, ml: bool) -> anyhow::Result<()> {
+async fn cmd_start(
+    model: Option<String>,
+    ml: bool,
+    ticks: u64,
+    interval_secs: u64,
+) -> anyhow::Result<()> {
     println!("Starting ValueOS scheduler...");
     println!();
 
@@ -143,33 +161,49 @@ async fn cmd_start(model: Option<String>, ml: bool) -> anyhow::Result<()> {
 
     println!("Starting assessment service... OK");
     println!("ValueOS scheduler is running (demo adapters).");
-    println!();
-    println!("Press Ctrl+C to stop.");
+    if ticks == 0 {
+        println!();
+        println!("Press Ctrl+C to stop.");
+    } else {
+        println!("Running {} tick(s), interval {}s.", ticks, interval_secs.max(1));
+    }
 
-    let mut interval = tokio::time::interval(std::time::Duration::from_secs(1));
+    let mut remaining = ticks;
+    let mut interval = tokio::time::interval(std::time::Duration::from_secs(interval_secs.max(1)));
     interval.tick().await; // first immediate tick
 
     loop {
+        if ticks != 0 && remaining == 0 {
+            break;
+        }
+
+        let report = runtime.tick()?;
+        tracing::info!(
+            "tick={} sampled={} applied={} scores={}",
+            report.tick,
+            report.sampled,
+            report.applied,
+            report.scores_refreshed
+        );
+        let status = runtime.status();
+        println!(
+            "[tick {:>3}] tasks={} avg_infer={:.2}ms uptime={}s",
+            report.tick,
+            status.active_tasks,
+            status.avg_inference_latency_ms,
+            status.uptime_seconds
+        );
+
+        if ticks != 0 {
+            remaining -= 1;
+            if remaining == 0 {
+                break;
+            }
+        }
+
         tokio::select! {
             _ = tokio::signal::ctrl_c() => break,
-            _ = interval.tick() => {
-                let report = runtime.tick()?;
-                tracing::info!(
-                    "tick={} sampled={} applied={} scores={}",
-                    report.tick,
-                    report.sampled,
-                    report.applied,
-                    report.scores_refreshed
-                );
-                let status = runtime.status();
-                println!(
-                    "[tick {:>3}] tasks={} avg_infer={:.2}ms uptime={}s",
-                    report.tick,
-                    status.active_tasks,
-                    status.avg_inference_latency_ms,
-                    status.uptime_seconds
-                );
-            }
+            _ = interval.tick() => {}
         }
     }
 

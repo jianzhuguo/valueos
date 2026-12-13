@@ -73,7 +73,8 @@ valueos benchmark --scenario financial
 valueos version
 
 # 运行调度循环（demo 适配器）
-valueos start
+valueos start                              # 一直跑到 Ctrl+C
+valueos start --ticks 3 --interval 1       # 跑固定 tick 数
 ```
 
 ### 运行调度循环示例输出
@@ -82,10 +83,11 @@ valueos start
 Loading assessment engine... OK (rule-based)
 Starting assessment service... OK
 ValueOS scheduler is running (demo adapters).
+Running 3 tick(s), interval 1s.
 
-[tick   1] tasks=3 avg_infer=0.03ms uptime=1s
-[tick   2] tasks=3 avg_infer=0.02ms uptime=2s
-[tick   3] tasks=3 avg_infer=0.02ms uptime=3s
+[tick   1] tasks=3 avg_infer=0.03ms uptime=0s
+[tick   2] tasks=3 avg_infer=0.02ms uptime=1s
+[tick   3] tasks=3 avg_infer=0.02ms uptime=2s
 ```
 
 每个 tick 执行 `TaskSource::sample → ValueOSScheduler::schedule → ScheduleBackend`。

@@ -105,7 +105,8 @@ Task 1234 (process-1234):
 ### Run the Scheduling Loop
 
 ```bash
-valueos start
+valueos start                              # run until Ctrl+C
+valueos start --ticks 3 --interval 1       # finite run
 ```
 
 Sample output (demo adapters):
@@ -114,10 +115,11 @@ Sample output (demo adapters):
 Loading assessment engine... OK (rule-based)
 Starting assessment service... OK
 ValueOS scheduler is running (demo adapters).
+Running 3 tick(s), interval 1s.
 
-[tick   1] tasks=3 avg_infer=0.03ms uptime=1s
-[tick   2] tasks=3 avg_infer=0.02ms uptime=2s
-[tick   3] tasks=3 avg_infer=0.02ms uptime=3s
+[tick   1] tasks=3 avg_infer=0.03ms uptime=0s
+[tick   2] tasks=3 avg_infer=0.02ms uptime=1s
+[tick   3] tasks=3 avg_infer=0.02ms uptime=2s
 ```
 
 Each tick runs `TaskSource::sample → ValueOSScheduler::schedule → ScheduleBackend`.
