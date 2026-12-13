@@ -80,8 +80,8 @@ valueos/
 ├── crates/
 │   ├── valueos-core/       # 核心库（价值评估、密度计算）
 │   ├── valueos-model/      # ML模型推理（ONNX Runtime）
-│   ├── valueos-scheduler/  # 调度器实现
-│   └── valueos-cli/        # 命令行工具
+│   ├── valueos-scheduler/  # 决策流水线 + ValueOSRuntime + demo 适配
+│   └── valueos-cli/        # 命令行工具（score / benchmark / start）
 ├── tools/
 │   └── model-training/     # Python模型训练工具
 ├── benchmark/
@@ -97,13 +97,28 @@ valueos/
 | [valueos-openeuler](https://github.com/jianzhuguo/valueos-openeuler) | Linux / openEuler（eBPF + SCHED_EXT、发行打包） |
 | [valueos-openharmony](https://github.com/jianzhuguo/valueos-openharmony) | OpenHarmony / LiteOS-M（Ability/QoS 内核策略） |
 
+### 调度循环
+
+`ValueOSRuntime`（位于 `valueos-scheduler`）驱动每个 tick：
+
+```text
+TaskSource::sample  →  ValueOSScheduler::schedule  →  ScheduleBackend
+        │                        │                         │
+   操作系统任务状态          core 打分                   内核策略
+                          D = V / (R + ε)
+```
+
+接入层只实现 `valueos-core::backend` 中的 `TaskSource` / `ScheduleBackend`。
+`valueos start` 用 demo 适配器跑该循环；换成 `valueos-openeuler` 或
+`valueos-openharmony` 即可作用于真实调度。详见 [architecture](docs/architecture.md)。
+
 ## Crates
 
 | Crate | 说明 | crates.io |
 |-------|------|-----------|
 | `valueos-core` | 核心类型和算法 | [![ crates.io](https://img.shields.io/crates/v/valueos-core.svg)](https://crates.io/crates/valueos-core) |
 | `valueos-model` | ONNX 模型推理 | [![crates.io](https://img.shields.io/crates/v/valueos-model.svg)](https://crates.io/crates/valueos-model) |
-| `valueos-scheduler` | 调度器 | [![crates.io](https://img.shields.io/crates/v/valueos-scheduler.svg)](https://crates.io/crates/valueos-scheduler) |
+| `valueos-scheduler` | 决策流水线 + `ValueOSRuntime` | [![crates.io](https://img.shields.io/crates/v/valueos-scheduler.svg)](https://crates.io/crates/valueos-scheduler) |
 | `valueos-cli` | CLI 工具 | [![crates.io](https://img.shields.io/crates/v/valueos-cli.svg)](https://crates.io/crates/valueos-cli) |
 
 ## 技术栈

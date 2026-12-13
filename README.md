@@ -170,8 +170,8 @@ valueos/
 ├── crates/
 │   ├── valueos-core/       # Core library (types, value engine, density calc)
 │   ├── valueos-model/      # ML model inference (ONNX Runtime)
-│   ├── valueos-scheduler/  # Scheduler orchestrator
-│   └── valueos-cli/        # CLI tool
+│   ├── valueos-scheduler/  # Decision pipeline + ValueOSRuntime + demo adapters
+│   └── valueos-cli/        # CLI tool (score / benchmark / start)
 ├── tools/
 │   └── model-training/     # Python model training scripts
 ├── benchmark/
@@ -187,13 +187,28 @@ OS-specific kernel policy and packaging live in adapter repositories:
 | [valueos-openeuler](https://github.com/jianzhuguo/valueos-openeuler) | Linux / openEuler (eBPF + SCHED_EXT, distro packaging) |
 | [valueos-openharmony](https://github.com/jianzhuguo/valueos-openharmony) | OpenHarmony / LiteOS-M (Ability/QoS kernel policy) |
 
+### Scheduling loop
+
+`ValueOSRuntime` (in `valueos-scheduler`) drives one tick as:
+
+```text
+TaskSource::sample  →  ValueOSScheduler::schedule  →  ScheduleBackend
+        │                        │                         │
+   OS task state          core scoring              kernel policy
+                          D = V / (R + ε)
+```
+
+Adapters plug in via the `TaskSource` / `ScheduleBackend` traits from `valueos-core::backend`.
+`valueos start` runs this loop against demo adapters; swap in `valueos-openeuler` or
+`valueos-openharmony` for real scheduling. See [architecture](docs/architecture.md).
+
 ## Crates
 
 | Crate | Description | crates.io |
 |-------|-------------|-----------|
 | `valueos-core` | Core types and algorithms | [![crates.io](https://img.shields.io/crates/v/valueos-core.svg)](https://crates.io/crates/valueos-core) |
 | `valueos-model` | ONNX model inference | [![crates.io](https://img.shields.io/crates/v/valueos-model.svg)](https://crates.io/crates/valueos-model) |
-| `valueos-scheduler` | Scheduler orchestrator | [![crates.io](https://img.shields.io/crates/v/valueos-scheduler.svg)](https://crates.io/crates/valueos-scheduler) |
+| `valueos-scheduler` | Decision pipeline + `ValueOSRuntime` | [![crates.io](https://img.shields.io/crates/v/valueos-scheduler.svg)](https://crates.io/crates/valueos-scheduler) |
 | `valueos-cli` | CLI tool | [![crates.io](https://img.shields.io/crates/v/valueos-cli.svg)](https://crates.io/crates/valueos-cli) |
 
 ## Tech Stack
