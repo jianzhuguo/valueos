@@ -17,5 +17,5 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 anyhow = { workspace = true }
-ort = "2.0.0-rc.13"
+ort = "=2.0.0-rc.13"
 ndarray = "0.17.2"
