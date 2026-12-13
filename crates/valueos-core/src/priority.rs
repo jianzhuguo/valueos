@@ -66,7 +66,10 @@ impl PriorityScheduler {
             density,
             value_vector,
             time_slice_ms: Some(time_slice),
-            cpu_affinity: None, // TODO: 根据NUMA拓扑设置
+            // Core never touches hardware topology: affinity stays
+            // unconstrained here. Adapters that know the machine (NUMA,
+            // big.LITTLE, ...) may fill this in before actuating.
+            cpu_affinity: None,
         }
     }
 }

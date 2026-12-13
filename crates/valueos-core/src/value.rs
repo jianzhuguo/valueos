@@ -91,69 +91,6 @@ impl ValueAssessor for RuleBasedAssessor {
     }
 }
 
-/// ML模型评估器 (基于机器学习的价值评估)
-pub struct MLModelAssessor {
-    /// 模型路径
-    model_path: String,
-    /// 模型是否已加载
-    loaded: bool,
-    /// 模型名称
-    name: String,
-}
-
-impl MLModelAssessor {
-    pub fn new(model_path: &str) -> Self {
-        Self {
-            model_path: model_path.to_string(),
-            loaded: false,
-            name: "ml-model".to_string(),
-        }
-    }
-
-    /// 加载模型
-    pub fn load(&mut self) -> Result<(), String> {
-        // TODO: 实际加载ONNX模型
-        tracing::info!("Loading ML model from: {}", self.model_path);
-        self.loaded = true;
-        Ok(())
-    }
-
-    /// 检查模型是否已加载
-    pub fn is_loaded(&self) -> bool {
-        self.loaded
-    }
-}
-
-impl ValueAssessor for MLModelAssessor {
-    fn assess(&self, task: &TaskContext) -> ValueVector {
-        if !self.loaded {
-            tracing::warn!("ML model not loaded, using default scores");
-            return ValueVector::new()
-                .with_dimension("value", 0.5)
-                .with_dimension("importance", 0.5)
-                .with_dimension("emotion", 0.5)
-                .with_confidence(0.1);
-        }
-
-        // TODO: 实际调用模型推理
-        // 这里先用简单的启发式方法作为placeholder
-        let features = task.to_feature_vector();
-        let feature_sum: f64 = features.iter().sum();
-        let normalized = (feature_sum / features.len() as f64).clamp(0.0, 1.0);
-
-        ValueVector::new()
-            .with_dimension("value", normalized)
-            .with_dimension("importance", normalized * 0.9)
-            .with_dimension("emotion", normalized * 0.8)
-            .with_confidence(0.9)
-            .with_timestamp(chrono::Utc::now().timestamp() as f64)
-    }
-
-    fn name(&self) -> &str {
-        &self.name
-    }
-}
-
 /// 组合评估器 (组合多个评估器的结果)
 pub struct CompositeAssessor {
     assessors: Vec<Box<dyn ValueAssessor>>,

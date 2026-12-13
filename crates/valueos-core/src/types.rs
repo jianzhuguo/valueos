@@ -187,7 +187,7 @@ pub struct ScheduleDecision {
     pub value_vector: ValueVector,
     /// 时间片 (毫秒)
     pub time_slice_ms: Option<u64>,
-    /// CPU亲和性
+    /// CPU亲和性 (None = 不限制；由了解硬件拓扑的 adapter 填写后执行)
     pub cpu_affinity: Option<Vec<u32>>,
 }
 
