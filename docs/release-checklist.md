@@ -15,8 +15,8 @@
 - [x] 密度公式调优（epsilon=0.5）
 - [ ] SCHED_EXT BPF 程序编译（需 Linux 6.12+ 内核 + bpf-linker）
 - [ ] SCHED_EXT 内核集成测试（需 Linux 6.12+ 环境）
-- [ ] 代码风格检查通过（cargo clippy）
-- [ ] 敏感信息扫描（无 API key / token 泄露）
+- [x] 代码风格检查通过（cargo clippy + cargo fmt，`-D warnings` 口径，含 Linux 目标）
+- [x] 敏感信息扫描（三仓 tracked 文件，常见密钥模式 0 命中）
 
 ## 二、模型
 

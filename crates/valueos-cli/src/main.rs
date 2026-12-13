@@ -165,7 +165,11 @@ async fn cmd_start(
         println!();
         println!("Press Ctrl+C to stop.");
     } else {
-        println!("Running {} tick(s), interval {}s.", ticks, interval_secs.max(1));
+        println!(
+            "Running {} tick(s), interval {}s.",
+            ticks,
+            interval_secs.max(1)
+        );
     }
 
     let mut remaining = ticks;

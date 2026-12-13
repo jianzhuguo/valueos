@@ -130,15 +130,20 @@ fn test_end_to_end_rule_engine() {
         let v = d.value_vector.get("value").unwrap();
         let imp = d.value_vector.get("importance").unwrap();
         let emo = d.value_vector.get("emotion").unwrap();
-        assert!(v >= 0.0 && v <= 1.0, "task {} value out of range: {}", i, v);
         assert!(
-            imp >= 0.0 && imp <= 1.0,
+            (0.0..=1.0).contains(&v),
+            "task {} value out of range: {}",
+            i,
+            v
+        );
+        assert!(
+            (0.0..=1.0).contains(&imp),
             "task {} importance out of range: {}",
             i,
             imp
         );
         assert!(
-            emo >= 0.0 && emo <= 1.0,
+            (0.0..=1.0).contains(&emo),
             "task {} emotion out of range: {}",
             i,
             emo
@@ -206,7 +211,7 @@ fn test_end_to_end_with_ml_model() {
     // 验证所有评分有效
     for (name, d) in &results {
         let v = d.value_vector.get("value").unwrap();
-        assert!(v >= 0.0 && v <= 1.0, "{}: invalid value {}", name, v);
+        assert!((0.0..=1.0).contains(&v), "{}: invalid value {}", name, v);
     }
 
     for (name, d) in &results {
