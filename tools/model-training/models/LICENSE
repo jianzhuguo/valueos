@@ -1,0 +1,6 @@
+ValueOS model artifacts — Apache License 2.0
+
+The model files in this directory (ONNX exports, quantized exports, and the
+metadata JSON produced by ../train.py) are part of the ValueOS project and
+are licensed under the Apache License, Version 2.0, on the same terms as the
+source code. See ../../../LICENSE.

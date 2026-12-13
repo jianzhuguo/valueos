@@ -25,7 +25,7 @@
 - [x] INT8 量化（community-3d-v1-int8.onnx, 12.5KB）
 - [x] 推理延迟达标（< 0.5ms，目标 < 2ms）
 - [x] 训练脚本可用（tools/model-training/train.py）
-- [ ] 模型 LICENSE 文件（与项目 Apache 2.0 一致）
+- [x] 模型 LICENSE 文件（tools/model-training/models/LICENSE，与项目 Apache 2.0 一致）
 
 ## 三、测试
 
@@ -49,11 +49,11 @@
 ## 五、GitHub 仓库
 
 - [x] 仓库设为公开（valueos / valueos-openeuler / valueos-openharmony）
-- [ ] Issue 模板（Bug 报告 / 功能请求）
-- [ ] PR 模板
+- [x] Issue 模板（Bug 报告 / 功能请求）
+- [x] PR 模板
 - [x] GitHub Actions CI（.github/workflows/ci.yml，core 与 openeuler）
 - [ ] 分支保护规则（main 分支需 PR review）
-- [ ] Release tag v0.1.0 + GitHub Release
+- [x] Release tag v0.1.0 + GitHub Release（valueos / valueos-openeuler / valueos-openharmony）
 
 ## 六、社区
 
@@ -71,7 +71,7 @@
 
 ## 发布阻塞项
 
-只有以下一项是发布 v0.1.0 的**硬阻塞**：
+v0.1.0 已按当前验证范围发布（用户态链路全绿）。剩余首要验证项：
 
 1. **SCHED_EXT 内核集成测试** - 需要 Linux 6.12+ 环境。代码已就绪，待环境验证。
 
@@ -86,4 +86,3 @@
 | P0  | SCHED_EXT 内核测试    | Linux 6.12+ 开发机 |
 | P1  | 首篇技术博客            | 无               |
 | P1  | Discord + Twitter | 无               |
-| P2  | Issue/PR 模板       | 无               |
