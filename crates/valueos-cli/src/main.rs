@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
 use std::collections::HashMap;
 use valueos_core::types::TaskContext;
-use valueos_scheduler::{SchedulerConfig, ValueOSScheduler};
+use valueos_scheduler::{SchedulerConfig, ValueOSRuntime, ValueOSScheduler};
 
 /// ValueOS - 价值感知调度框架
 #[derive(Parser)]
@@ -132,16 +132,52 @@ async fn cmd_start(model: Option<String>, ml: bool) -> anyhow::Result<()> {
         "Loading assessment engine... OK ({})",
         scheduler.assessor_name()
     );
+
+    // Demo adapters: full runtime loop without kernel access.
+    // Swap in valueos-openeuler / valueos-openharmony for real scheduling.
+    let mut runtime = ValueOSRuntime::new(
+        scheduler,
+        Box::new(valueos_scheduler::demo::DemoTaskSource::with_demo_workload()),
+        Box::new(valueos_scheduler::demo::LoggingBackend::new()),
+    );
+
     println!("Starting assessment service... OK");
-    println!("ValueOS scheduler is running.");
+    println!("ValueOS scheduler is running (demo adapters).");
     println!();
     println!("Press Ctrl+C to stop.");
 
-    // TODO: 实际运行调度循环
-    // 这里用简单的循环模拟
-    tokio::signal::ctrl_c().await?;
+    let mut interval = tokio::time::interval(std::time::Duration::from_secs(1));
+    interval.tick().await; // first immediate tick
 
-    println!("\nShutting down ValueOS scheduler...");
+    loop {
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => break,
+            _ = interval.tick() => {
+                let report = runtime.tick()?;
+                tracing::info!(
+                    "tick={} sampled={} applied={} scores={}",
+                    report.tick,
+                    report.sampled,
+                    report.applied,
+                    report.scores_refreshed
+                );
+                let status = runtime.status();
+                println!(
+                    "[tick {:>3}] tasks={} avg_infer={:.2}ms uptime={}s",
+                    report.tick,
+                    status.active_tasks,
+                    status.avg_inference_latency_ms,
+                    status.uptime_seconds
+                );
+            }
+        }
+    }
+
+    println!();
+    println!(
+        "Shutting down ValueOS scheduler... ({} ticks completed)",
+        runtime.ticks_completed()
+    );
     Ok(())
 }
 
