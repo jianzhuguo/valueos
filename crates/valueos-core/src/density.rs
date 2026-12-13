@@ -102,7 +102,14 @@ impl DensityCalculator {
     ) -> f64 {
         let v = self.composite_value(value_vector, weights);
         let r = self.resource_consumption(task);
-        v / (r + self.epsilon)
+        self.density_of(v, r)
+    }
+
+    /// 由已聚合的 V 与 R 计算密度 D = V / (R + ε)。
+    ///
+    /// 供反馈修正等场景在 R 上做调整后复算密度。
+    pub fn density_of(&self, value: f64, resource: f64) -> f64 {
+        value / (resource + self.epsilon)
     }
 
     /// 带等待时间补偿的价值密度

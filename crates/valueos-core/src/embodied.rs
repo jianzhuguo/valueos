@@ -327,6 +327,130 @@ pub fn pinned_priority() -> Priority {
     Priority::Critical
 }
 
+/// 一个调度窗口的执行结果观测（反馈闭环输入，草案 §2.4）。
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TaskOutcome {
+    /// 本窗口是否错过截止期
+    pub deadline_missed: bool,
+    /// 实测执行时间（微秒）
+    pub exec_us: f64,
+}
+
+/// §3.5：连续 2 个窗口 deadline miss 触发一次 U 上浮。
+const MISS_WINDOWS: u32 = 2;
+/// §3.5：U ← min(1, U + 0.2)
+const URGENCY_BOOST_STEP: f64 = 0.2;
+const URGENCY_BOOST_CAP: f64 = 1.0;
+/// §3.5：实测执行时间 > 1.5×WCET 视为超用
+const WCET_OVERUSE_FACTOR: f64 = 1.5;
+/// §3.5：R ← R × 1.2
+const RESOURCE_PENALTY_STEP: f64 = 1.2;
+const RESOURCE_PENALTY_CAP: f64 = 2.0;
+/// 干净窗口按半衰式回收修正（草案未定回收速度，P0 取 1/2 衰减）。
+const RECOVERY_DECAY: f64 = 0.5;
+
+#[derive(Debug, Clone, Copy)]
+struct TaskState {
+    consecutive_misses: u32,
+    urgency_boost: f64,
+    resource_penalty: f64,
+}
+
+impl Default for TaskState {
+    fn default() -> Self {
+        Self {
+            consecutive_misses: 0,
+            urgency_boost: 0.0,
+            resource_penalty: 1.0,
+        }
+    }
+}
+
+/// 反馈修正器：把执行观测转成价值修正，形成闭环（草案 §2.4、§3.5）。
+///
+/// - deadline 连续 miss → 紧迫度 U 上浮，让任务在下个窗口更快拿到资源；
+/// - 实测持续超 WCET → 资源消耗 R 乘惩罚，密度自然下降；
+/// - 干净窗口 → 两项修正按半衰式回收，避免一次性扰动永久留痕。
+#[derive(Debug, Default)]
+pub struct FeedbackTracker {
+    states: HashMap<String, TaskState>,
+}
+
+impl FeedbackTracker {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// 上报一个窗口的执行结果。
+    pub fn record(&mut self, task_id: &str, wcet_us: f64, outcome: TaskOutcome) {
+        let overused = wcet_us > 0.0 && outcome.exec_us > WCET_OVERUSE_FACTOR * wcet_us;
+
+        let mut drop_state = false;
+        {
+            let state = self.states.entry(task_id.to_string()).or_default();
+
+            if outcome.deadline_missed {
+                state.consecutive_misses += 1;
+                if state.consecutive_misses.is_multiple_of(MISS_WINDOWS) {
+                    state.urgency_boost =
+                        (state.urgency_boost + URGENCY_BOOST_STEP).min(URGENCY_BOOST_CAP);
+                }
+            } else {
+                state.consecutive_misses = 0;
+            }
+
+            if overused {
+                state.resource_penalty =
+                    (state.resource_penalty * RESOURCE_PENALTY_STEP).min(RESOURCE_PENALTY_CAP);
+            }
+
+            if !outcome.deadline_missed && !overused {
+                state.urgency_boost *= RECOVERY_DECAY;
+                state.resource_penalty = 1.0 + (state.resource_penalty - 1.0) * RECOVERY_DECAY;
+                drop_state =
+                    state.urgency_boost < 0.01 && (state.resource_penalty - 1.0).abs() < 0.01;
+            }
+        }
+
+        if drop_state {
+            self.states.remove(task_id);
+        }
+    }
+
+    /// 当前紧迫度上浮量。
+    pub fn urgency_boost(&self, task_id: &str) -> f64 {
+        self.states
+            .get(task_id)
+            .map(|s| s.urgency_boost)
+            .unwrap_or(0.0)
+    }
+
+    /// 当前资源惩罚系数（1.0 = 无惩罚）。
+    pub fn resource_penalty(&self, task_id: &str) -> f64 {
+        self.states
+            .get(task_id)
+            .map(|s| s.resource_penalty)
+            .unwrap_or(1.0)
+    }
+
+    /// 修正价值向量：`U' = min(1, U + boost)`。
+    pub fn correct_vector(&self, mut vv: ValueVector, task_id: &str) -> ValueVector {
+        if let Some(state) = self.states.get(task_id) {
+            if state.urgency_boost > 0.0 {
+                let u = vv.get("urgency").unwrap_or(0.0);
+                vv.dimensions
+                    .insert("urgency".to_string(), (u + state.urgency_boost).min(1.0));
+            }
+        }
+        vv
+    }
+
+    /// 修正资源消耗：`R' = R × penalty`。
+    pub fn correct_resource(&self, resource: f64, task_id: &str) -> f64 {
+        resource * self.resource_penalty(task_id)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -600,5 +724,145 @@ mod tests {
             voice.0
         );
         assert_eq!(voice.1, Priority::Critical);
+    }
+
+    fn miss() -> TaskOutcome {
+        TaskOutcome {
+            deadline_missed: true,
+            exec_us: 50.0,
+        }
+    }
+
+    fn clean() -> TaskOutcome {
+        TaskOutcome {
+            deadline_missed: false,
+            exec_us: 50.0,
+        }
+    }
+
+    #[test]
+    fn feedback_boosts_urgency_after_missed_windows() {
+        let mut fb = FeedbackTracker::new();
+        // 第 1 个 miss 窗口：未触发
+        fb.record("t", 100.0, miss());
+        assert_eq!(fb.urgency_boost("t"), 0.0);
+        // 连续第 2 个：+0.2
+        fb.record("t", 100.0, miss());
+        assert!((fb.urgency_boost("t") - 0.2).abs() < 1e-9);
+        // 再连续 2 个：+0.4
+        fb.record("t", 100.0, miss());
+        fb.record("t", 100.0, miss());
+        assert!((fb.urgency_boost("t") - 0.4).abs() < 1e-9);
+        // 干净窗口：半衰回收
+        fb.record("t", 100.0, clean());
+        assert!((fb.urgency_boost("t") - 0.2).abs() < 1e-9);
+    }
+
+    #[test]
+    fn feedback_penalizes_sustained_wcet_overuse() {
+        let mut fb = FeedbackTracker::new();
+        // exec > 1.5×WCET：R ×1.2
+        fb.record(
+            "t",
+            100.0,
+            TaskOutcome {
+                deadline_missed: false,
+                exec_us: 160.0,
+            },
+        );
+        assert!((fb.resource_penalty("t") - 1.2).abs() < 1e-9);
+        // 持续超用累积，封顶 2.0
+        for _ in 0..10 {
+            fb.record(
+                "t",
+                100.0,
+                TaskOutcome {
+                    deadline_missed: false,
+                    exec_us: 160.0,
+                },
+            );
+        }
+        assert!((fb.resource_penalty("t") - 2.0).abs() < 1e-9);
+        // 干净窗口回收向 1.0
+        fb.record("t", 100.0, clean());
+        assert!((fb.resource_penalty("t") - 1.5).abs() < 1e-9);
+    }
+
+    #[test]
+    fn feedback_miss_streak_resets_on_clean_window() {
+        let mut fb = FeedbackTracker::new();
+        fb.record("t", 100.0, miss());
+        fb.record("t", 100.0, clean());
+        fb.record("t", 100.0, miss());
+        assert_eq!(fb.urgency_boost("t"), 0.0, "streak broke, no boost yet");
+    }
+
+    #[test]
+    fn feedback_corrects_vector_and_resource() {
+        let mut fb = FeedbackTracker::new();
+        fb.record("t", 100.0, miss());
+        fb.record("t", 100.0, miss());
+
+        let vv = ValueVector::new().with_dimension("urgency", 0.9);
+        let corrected = fb.correct_vector(vv, "t");
+        assert_eq!(corrected.get("urgency"), Some(1.0), "U caps at 1.0");
+
+        assert!(
+            (fb.correct_resource(0.5, "t") - 0.5).abs() < 1e-9,
+            "no R penalty for misses"
+        );
+        assert_eq!(fb.correct_resource(0.5, "absent"), 0.5);
+    }
+
+    #[test]
+    fn feedback_moves_density_in_the_right_direction() {
+        let assessor = EmbodiedAssessor::new();
+        let density = crate::density::DensityCalculator::new()
+            .with_weights(crate::density::ResourceWeights::embodied());
+        let weights = RobotMode::Manipulation.weights().to_map();
+        let meta = EmbodiedMeta {
+            wcet_us: 100.0,
+            slack_us: 100.0,
+            age_ms: 10.0,
+            freshness_half_life_ms: Some(33.0),
+            goal_weight: Some(0.7),
+            experience_weight: Some(0.1),
+            criticality: None,
+            energy: 0.35,
+            thermal: 0.30,
+        };
+        let task = task("perception", &meta);
+
+        let base_vv = assessor.assess(&task);
+        let base = density.calculate(&base_vv, &task, &weights);
+
+        // deadline 连续 miss → U 上浮 → 密度上升
+        let mut miss_fb = FeedbackTracker::new();
+        miss_fb.record("t-perception", 100.0, miss());
+        miss_fb.record("t-perception", 100.0, miss());
+        let vv = miss_fb.correct_vector(assessor.assess(&task), "t-perception");
+        let r = miss_fb.correct_resource(density.resource_consumption(&task), "t-perception");
+        let boosted = density.density_of(vv.composite_score(&weights), r);
+        assert!(boosted > base, "miss boost raises D: {boosted} vs {base}");
+
+        // 持续超 WCET → R 惩罚 → 密度下降
+        let mut overuse_fb = FeedbackTracker::new();
+        for _ in 0..3 {
+            overuse_fb.record(
+                "t-perception",
+                100.0,
+                TaskOutcome {
+                    deadline_missed: false,
+                    exec_us: 200.0,
+                },
+            );
+        }
+        let vv = overuse_fb.correct_vector(assessor.assess(&task), "t-perception");
+        let r = overuse_fb.correct_resource(density.resource_consumption(&task), "t-perception");
+        let penalized = density.density_of(vv.composite_score(&weights), r);
+        assert!(
+            penalized < base,
+            "overuse penalty lowers D: {penalized} vs {base}"
+        );
     }
 }
