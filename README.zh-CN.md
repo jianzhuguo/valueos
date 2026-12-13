@@ -5,7 +5,6 @@
 [English](README.md) | [中文](README.zh-CN.md)
 
 [![CI](https://github.com/jianzhuguo/valueos/actions/workflows/ci.yml/badge.svg)](https://github.com/jianzhuguo/valueos/actions)
-[![Crates.io](https://img.shields.io/crates/v/valueos-core.svg)](https://crates.io/crates/valueos-core)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 ## 什么是ValueOS？
@@ -47,8 +46,8 @@ ValueOS是一个基于机器学习的Linux内核级调度框架，通过eBPF和S
 ### 安装
 
 ```bash
-# 从 crates.io 安装 CLI
-cargo install valueos-cli
+# 从 git 安装 CLI
+cargo install --git https://github.com/jianzhuguo/valueos.git valueos-cli
 
 # 或从源码编译
 git clone https://github.com/jianzhuguo/valueos.git
@@ -135,12 +134,12 @@ TaskSource::sample  →  ValueOSScheduler::schedule  →  ScheduleBackend
 
 ## Crates
 
-| Crate | 说明 | crates.io |
-|-------|------|-----------|
-| `valueos-core` | 核心类型和算法 | [![ crates.io](https://img.shields.io/crates/v/valueos-core.svg)](https://crates.io/crates/valueos-core) |
-| `valueos-model` | ONNX 模型推理 | [![crates.io](https://img.shields.io/crates/v/valueos-model.svg)](https://crates.io/crates/valueos-model) |
-| `valueos-scheduler` | 决策流水线 + `ValueOSRuntime` | [![crates.io](https://img.shields.io/crates/v/valueos-scheduler.svg)](https://crates.io/crates/valueos-scheduler) |
-| `valueos-cli` | CLI 工具 | [![crates.io](https://img.shields.io/crates/v/valueos-cli.svg)](https://crates.io/crates/valueos-cli) |
+| Crate | 说明 |
+|-------|------|
+| `valueos-core` | 核心类型和算法 |
+| `valueos-model` | ONNX 模型推理 |
+| `valueos-scheduler` | 决策流水线 + `ValueOSRuntime` |
+| `valueos-cli` | CLI 工具 |
 
 ## 技术栈
 

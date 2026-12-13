@@ -11,6 +11,7 @@
 - [x] 调度器完整流程（valueos-scheduler）
 - [x] CLI 工具可用（valueos-cli: version/score/benchmark/start/status）
 - [x] eBPF 数据采集骨架（已迁至 [valueos-openeuler](https://github.com/jianzhuguo/valueos-openeuler)：collector + sched_ext）
+- [x] L2 用户态旁路 + ring buffer 事件读取（valueos-openeuler）
 - [x] 密度公式调优（epsilon=0.5）
 - [ ] SCHED_EXT BPF 程序编译（需 Linux 6.12+ 内核 + bpf-linker）
 - [ ] SCHED_EXT 内核集成测试（需 Linux 6.12+ 环境）
@@ -28,12 +29,13 @@
 
 ## 三、测试
 
-- [x] 单元测试：valueos-core（4 个）
+- [x] 单元测试：valueos-core（8 个）
 - [x] 单元测试：valueos-model（3 个，含真实模型加载）
-- [x] 单元测试：valueos-scheduler（2 个）
-- [x] 单元测试：valueos-ebpf（3 个，随适配层迁至 valueos-openeuler）
+- [x] 单元测试：valueos-scheduler（9 个）
+- [x] 单元测试：valueos-ebpf（15 个，随适配层迁至 valueos-openeuler）
+- [x] 单元测试：valueos-userspace（15 个，L2 nice/cgroup）
 - [x] 集成测试：端到端流程（4 个：规则引擎/ML 模型/状态追踪/密度排序）
-- [x] 所有测试通过（16/16）
+- [x] 所有测试通过（valueos 24/24，valueos-openeuler 30/30）
 
 ## 四、文档
 
@@ -46,10 +48,10 @@
 
 ## 五、GitHub 仓库
 
-- [ ] 仓库设为公开
+- [x] 仓库设为公开（valueos / valueos-openeuler / valueos-openharmony）
 - [ ] Issue 模板（Bug 报告 / 功能请求）
 - [ ] PR 模板
-- [ ] GitHub Actions CI（.github/workflows/ci.yml）
+- [x] GitHub Actions CI（.github/workflows/ci.yml，core 与 openeuler）
 - [ ] 分支保护规则（main 分支需 PR review）
 - [ ] Release tag v0.1.0 + GitHub Release
 
@@ -63,15 +65,15 @@
 ## 七、法务
 
 - [x] Apache 2.0 LICENSE 文件
+- [x] 专利/商业材料不在开源树（仅保留于私有归档）
 
 ---
 
 ## 发布阻塞项
 
-只有以下两项是发布 v0.1.0 的**硬阻塞**：
+只有以下一项是发布 v0.1.0 的**硬阻塞**：
 
 1. **SCHED_EXT 内核集成测试** - 需要 Linux 6.12+ 环境。代码已就绪，待环境验证。
-2. **GitHub Actions CI** - 确保每次 PR 自动跑测试。
 
 其余为发布后持续完善项。
 
@@ -82,7 +84,6 @@
 | 优先级 | 任务                | 前置条件            |
 | --- | ----------------- | --------------- |
 | P0  | SCHED_EXT 内核测试    | Linux 6.12+ 开发机 |
-| P0  | GitHub Actions CI | 无               |
 | P1  | 首篇技术博客            | 无               |
 | P1  | Discord + Twitter | 无               |
-| P2  | Issue/PR 模板       | GitHub 公开       |
+| P2  | Issue/PR 模板       | 无               |

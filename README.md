@@ -5,7 +5,6 @@
 [English](README.md) | [中文](README.zh-CN.md)
 
 [![CI](https://github.com/jianzhuguo/valueos/actions/workflows/ci.yml/badge.svg)](https://github.com/jianzhuguo/valueos/actions)
-[![Crates.io](https://img.shields.io/crates/v/valueos-core.svg)](https://crates.io/crates/valueos-core)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 ## What is ValueOS?
@@ -64,8 +63,8 @@ Traditional schedulers treat all tasks equally. ValueOS evaluates each task's **
 ### Install
 
 ```bash
-# Install CLI from crates.io
-cargo install valueos-cli
+# Install CLI from git
+cargo install --git https://github.com/jianzhuguo/valueos.git valueos-cli
 
 # Or build from source
 git clone https://github.com/jianzhuguo/valueos.git
@@ -228,12 +227,12 @@ Adapters plug in via the `TaskSource` / `ScheduleBackend` traits from `valueos-c
 
 ## Crates
 
-| Crate | Description | crates.io |
-|-------|-------------|-----------|
-| `valueos-core` | Core types and algorithms | [![crates.io](https://img.shields.io/crates/v/valueos-core.svg)](https://crates.io/crates/valueos-core) |
-| `valueos-model` | ONNX model inference | [![crates.io](https://img.shields.io/crates/v/valueos-model.svg)](https://crates.io/crates/valueos-model) |
-| `valueos-scheduler` | Decision pipeline + `ValueOSRuntime` | [![crates.io](https://img.shields.io/crates/v/valueos-scheduler.svg)](https://crates.io/crates/valueos-scheduler) |
-| `valueos-cli` | CLI tool | [![crates.io](https://img.shields.io/crates/v/valueos-cli.svg)](https://crates.io/crates/valueos-cli) |
+| Crate | Description |
+|-------|-------------|
+| `valueos-core` | Core types and algorithms |
+| `valueos-model` | ONNX model inference |
+| `valueos-scheduler` | Decision pipeline + `ValueOSRuntime` |
+| `valueos-cli` | CLI tool |
 
 ## Tech Stack
 
