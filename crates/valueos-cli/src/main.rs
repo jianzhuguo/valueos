@@ -1,6 +1,13 @@
 use clap::{Parser, Subcommand};
 use std::collections::HashMap;
+use std::io::Read;
+use valueos_core::density::{DensityCalculator, ResourceWeights};
+use valueos_core::embodied::{
+    gate_for, EmbodiedAssessor, EmbodiedMeta, FeedbackTracker, RobotMode, TaskClass, TaskOutcome,
+};
+use valueos_core::priority::PriorityScheduler;
 use valueos_core::types::TaskContext;
+use valueos_core::value::ValueAssessor;
 use valueos_scheduler::{SchedulerConfig, ValueOSRuntime, ValueOSScheduler};
 
 /// ValueOS - 价值感知调度框架
@@ -22,6 +29,12 @@ enum Commands {
         /// 进程ID
         #[arg(short, long)]
         pid: u32,
+    },
+    /// 具身打分（stdin 读 TaskContext JSON，stdout 输出 U/I/E/F 决策 JSON）
+    ScoreEmbodied {
+        /// 机器人模式: emergency|locomotion|manipulation|interaction|charging
+        #[arg(long, default_value = "manipulation")]
+        mode: String,
     },
     /// 启动调度服务
     Start {
@@ -60,6 +73,7 @@ async fn main() -> anyhow::Result<()> {
     match cli.command {
         Commands::Status => cmd_status(),
         Commands::Score { pid } => cmd_score(pid),
+        Commands::ScoreEmbodied { mode } => cmd_score_embodied(&mode),
         Commands::Start {
             model,
             ml,
@@ -125,6 +139,96 @@ fn cmd_score(pid: u32) -> anyhow::Result<()> {
     println!("  Priority:    {:?}", decision.priority);
     println!("  Time slice:  {:?}ms", decision.time_slice_ms);
 
+    Ok(())
+}
+
+/// 具身打分 JSON 接口：TaskContext JSON 进 → U/I/E/F 决策 JSON 出。
+///
+/// 输入两种形态：裸 `TaskContext`，或信封
+/// `{"task": TaskContext, "feedback": [{task_id, wcet_us, deadline_missed, exec_us}]}`。
+/// feedback 是执行观测，经 `FeedbackTracker` 做 U/R 修正（草案 §2.4/§3.5）；
+/// 打分与修正只在 core，调用方（如 RoboFrame 适配器）只做映射。
+fn cmd_score_embodied(mode_label: &str) -> anyhow::Result<()> {
+    let mode = RobotMode::from_label(mode_label).ok_or_else(|| {
+        anyhow::anyhow!(
+            "unknown mode '{mode_label}' (emergency|locomotion|manipulation|interaction|charging)"
+        )
+    })?;
+
+    let mut input = String::new();
+    std::io::stdin().read_to_string(&mut input)?;
+    let value: serde_json::Value = serde_json::from_str(&input)?;
+
+    let (task, observations) = if value.get("task").is_some() {
+        let task: TaskContext = serde_json::from_value(
+            value
+                .get("task")
+                .cloned()
+                .ok_or_else(|| anyhow::anyhow!("missing task"))?,
+        )?;
+        let mut observations = Vec::new();
+        for item in value
+            .get("feedback")
+            .and_then(|f| f.as_array())
+            .into_iter()
+            .flatten()
+        {
+            let outcome = TaskOutcome {
+                deadline_missed: item
+                    .get("deadline_missed")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false),
+                exec_us: item.get("exec_us").and_then(|v| v.as_f64()).unwrap_or(0.0),
+            };
+            let task_id = item
+                .get("task_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
+                .to_string();
+            let wcet_us = item.get("wcet_us").and_then(|v| v.as_f64()).unwrap_or(0.0);
+            observations.push((task_id, wcet_us, outcome));
+        }
+        (task, observations)
+    } else {
+        (serde_json::from_value(value)?, Vec::new())
+    };
+
+    let mut feedback = FeedbackTracker::new();
+    for (task_id, wcet_us, outcome) in &observations {
+        feedback.record(task_id, *wcet_us, *outcome);
+    }
+
+    let class = TaskClass::from_task_type(&task.task_type);
+    let meta = EmbodiedMeta::from_task(&task);
+    let assessor = EmbodiedAssessor::new();
+    let density = DensityCalculator::new().with_weights(ResourceWeights::embodied());
+    let decider = PriorityScheduler::new();
+    let weights = mode.weights().to_map();
+
+    let vv = feedback.correct_vector(assessor.assess(&task), &task.task_id);
+    let v = vv.composite_score(&weights);
+    let r = feedback.correct_resource(density.resource_consumption(&task), &task.task_id);
+    let d = density.density_of(v, r);
+    let decision = decider.decide(&task, vv, d);
+    let gate = gate_for(class, meta.criticality);
+
+    let out = serde_json::json!({
+        "task_id": task.task_id,
+        "task_class": class.as_str(),
+        "mode": mode_label,
+        "urgency": (EmbodiedAssessor::urgency(&meta) + feedback.urgency_boost(&task.task_id)).min(1.0),
+        "importance": EmbodiedAssessor::importance(&meta, class),
+        "experience": EmbodiedAssessor::experience(&meta, class),
+        "freshness": EmbodiedAssessor::freshness(&meta),
+        "urgency_boost": feedback.urgency_boost(&task.task_id),
+        "resource_penalty": feedback.resource_penalty(&task.task_id),
+        "v": v,
+        "r": r,
+        "d": d,
+        "priority": format!("{:?}", decision.priority),
+        "gate": format!("{:?}", gate),
+    });
+    println!("{}", serde_json::to_string(&out)?);
     Ok(())
 }
 

@@ -94,6 +94,18 @@ impl DimensionWeights {
 }
 
 impl RobotMode {
+    /// 从标签解析（CLI/配置用）：`emergency|locomotion|manipulation|interaction|charging`。
+    pub fn from_label(label: &str) -> Option<Self> {
+        match label {
+            "emergency" => Some(RobotMode::Emergency),
+            "locomotion" => Some(RobotMode::Locomotion),
+            "manipulation" => Some(RobotMode::Manipulation),
+            "interaction" => Some(RobotMode::Interaction),
+            "charging" => Some(RobotMode::Charging),
+            _ => None,
+        }
+    }
+
     /// 模式权重表（架构草案 §3.3）。
     pub fn weights(&self) -> DimensionWeights {
         match self {
@@ -469,6 +481,20 @@ mod tests {
             user_id: None,
             features: meta.to_features(),
         }
+    }
+
+    #[test]
+    fn mode_labels_round_trip() {
+        for label in [
+            "emergency",
+            "locomotion",
+            "manipulation",
+            "interaction",
+            "charging",
+        ] {
+            assert!(RobotMode::from_label(label).is_some(), "{label}");
+        }
+        assert_eq!(RobotMode::from_label("nope"), None);
     }
 
     #[test]
